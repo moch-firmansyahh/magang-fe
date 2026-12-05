@@ -1,18 +1,31 @@
-export type Pagination = {
+export type ApiStatus = "success" | "fail";
+
+export type ApiValidationErrors = Record<string, string[]>;
+
+export type PaginationMeta = {
   page: number;
   limit: number;
-  pages: number;
-  total: number;
-  totalItems: number;
+  totalData: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
 };
 
-export type BaseResponse<T> = {
-  metadata: {
-    timestamp: string;
-    code: number;
-    message: string;
-  };
-  data: T;
-  pagination: Pagination;
-  errors?: string;
+export type ApiResponse<T = unknown> = {
+  status: ApiStatus;
+  message: string;
+  data?: T;
+  errors?: ApiValidationErrors;
+};
+
+export type ApiPaginatedResponse<T> = {
+  status: ApiStatus;
+  message: string;
+  data: T[];
+  meta: PaginationMeta;
+};
+
+export type HealthCheckResponse = {
+  status: "ok";
+  message: string;
 };

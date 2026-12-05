@@ -7,11 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:mock": "bun mock-server/server.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p mock-server",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

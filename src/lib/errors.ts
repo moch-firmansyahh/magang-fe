@@ -1,13 +1,31 @@
 import { isAxiosError } from "axios";
-import { apiErrorResponseSchema } from "@/lib/validations/api";
+import { honoErrorResponseSchema } from "@/lib/validations/api";
+import type { ApiValidationErrors } from "@/types/base-response";
 
 function readApiError(
   error: unknown,
-): { message: string; errors?: string } | undefined {
+): { message: string; details?: string } | undefined {
   if (!isAxiosError(error)) return undefined;
-  const parsed = apiErrorResponseSchema.safeParse(error.response?.data);
+
+  const parsed = honoErrorResponseSchema.safeParse(error.response?.data);
   if (!parsed.success) return undefined;
-  return { message: parsed.data.metadata.message, errors: parsed.data.errors };
+
+  const fieldMessages = parsed.data.errors
+    ? Object.values(parsed.data.errors).flat().filter(Boolean)
+    : [];
+
+  return {
+    message: parsed.data.message,
+    details: fieldMessages.length > 0 ? fieldMessages.join("; ") : undefined,
+  };
+}
+
+export function getHonoValidationErrors(
+  error: unknown,
+): ApiValidationErrors | undefined {
+  if (!isAxiosError(error)) return undefined;
+  const parsed = honoErrorResponseSchema.safeParse(error.response?.data);
+  return parsed.success ? parsed.data.errors : undefined;
 }
 
 export function getErrorStatus(error: unknown): number | undefined {
@@ -17,8 +35,8 @@ export function getErrorStatus(error: unknown): number | undefined {
 export function getErrorMessage(error: unknown): string {
   const apiError = readApiError(error);
   if (apiError) {
-    return apiError.errors
-      ? `${apiError.message}: ${apiError.errors}`
+    return apiError.details
+      ? `${apiError.message} ${apiError.details}`
       : apiError.message;
   }
 

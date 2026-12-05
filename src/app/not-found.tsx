@@ -10,7 +10,7 @@ export default function NotFound() {
       description="Alamat yang Anda buka tidak ada atau sudah dipindahkan."
       action={
         <Button asChild>
-          <Link href={ROUTES.news}>Kembali ke daftar berita</Link>
+          <Link href={ROUTES.submissions}>Kembali ke Pengumpulan Tugas</Link>
         </Button>
       }
     />
